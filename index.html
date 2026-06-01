@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grounded K9">
+<meta name="theme-color" content="#1a1a18">
+<title>Grounded K9 Structure</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--earth:#2c2a20;--soil:#1a1a18;--moss:#4a5c3a;--sage:#7a9060;--pale-sage:#b8c9a0;--cream:#f0ebe0;--gold:#c8a84b;--light-gold:#e8d08a;--muted:#8a8678;--border:rgba(255,255,255,0.08);--card-bg:rgba(255,255,255,0.04);--card-hover:rgba(255,255,255,0.07);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--soil);color:var(--cream);font-family:'DM Sans',sans-serif;overflow:hidden;}
+#splash{position:fixed;inset:0;background:var(--soil);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;transition:opacity 0.6s ease;}
+#splash.hidden{opacity:0;pointer-events:none;}
+.splash-logo{font-family:'DM Serif Display',serif;font-size:32px;color:var(--cream);text-align:center;line-height:1.1;margin-bottom:8px;}
+.splash-sub{font-size:12px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;}
+.splash-paw{font-size:48px;margin-bottom:24px;animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:0.8}50%{transform:scale(1.08);opacity:1}}
+#app{display:flex;flex-direction:column;height:100%;}
+.topbar{padding:52px 20px 16px;background:linear-gradient(180deg,var(--earth) 0%,var(--soil) 100%);border-bottom:0.5px solid var(--border);flex-shrink:0;}
+.topbar-dog{font-size:11px;color:var(--sage);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:2px;}
+.topbar-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--cream);}
+.topbar-meta{font-size:12px;color:var(--muted);margin-top:3px;}
+.tabs{display:flex;background:var(--earth);border-bottom:0.5px solid var(--border);flex-shrink:0;}
+.tab-btn{flex:1;padding:12px 4px;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all 0.2s;}
+.tab-btn.active{color:var(--pale-sage);border-bottom-color:var(--sage);}
+.screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;}
+.screen.active{display:block;}
+.screen-inner{padding:16px 16px 100px;}
+.phase-label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;padding:4px 12px;border-radius:20px;display:inline-block;margin:8px 0 10px;}
+.phase-1{background:rgba(74,92,58,0.25);color:var(--pale-sage);border:0.5px solid rgba(74,92,58,0.5);}
+.phase-2{background:rgba(200,168,75,0.15);color:var(--light-gold);border:0.5px solid rgba(200,168,75,0.3);}
+.phase-3{background:rgba(122,144,96,0.2);color:#d0e0b8;border:0.5px solid rgba(122,144,96,0.4);}
+.week-card{background:var(--card-bg);border:0.5px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden;transition:background 0.2s;}
+.week-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;}
+.week-num{font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:2px;}
+.week-name{font-family:'DM Serif Display',serif;font-size:17px;color:var(--cream);}
+.week-focus{font-size:12px;color:var(--muted);margin-top:3px;}
+.week-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.week-count{font-size:12px;color:var(--muted);}
+.chevron{color:var(--muted);font-size:18px;transition:transform 0.25s;line-height:1;}
+.chevron.open{transform:rotate(90deg);}
+.prog-bar{height:2px;background:rgba(255,255,255,0.06);margin:0 16px 12px;border-radius:1px;}
+.prog-fill{height:2px;border-radius:1px;background:var(--sage);transition:width 0.4s ease;}
+.sessions{display:none;border-top:0.5px solid var(--border);}
+.sessions.open{display:block;}
+.session-row{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:0.5px solid var(--border);}
+.session-row:last-child{border-bottom:none;}
+.s-day{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;min-width:26px;padding-top:2px;}
+.s-info{flex:1;cursor:pointer;}
+.s-name{font-size:14px;color:var(--cream);font-weight:500;}
+.s-detail{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5;}
+.s-howto-btn{font-size:10px;color:var(--sage);letter-spacing:0.08em;text-transform:uppercase;margin-top:5px;display:inline-block;border:0.5px solid rgba(122,144,96,0.4);border-radius:10px;padding:2px 8px;}
+.s-check{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;flex-shrink:0;margin-top:1px;}
+.s-check.done{background:var(--sage);border-color:var(--sage);}
+.s-check.done::after{content:'✓';font-size:12px;color:white;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:150;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity 0.25s ease;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-sheet{background:#222018;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.32,0.72,0,1);border-top:0.5px solid var(--border);}
+.modal-overlay.open .modal-sheet{transform:translateY(0);}
+.modal-handle{width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:12px auto 0;flex-shrink:0;}
+.modal-header{padding:16px 48px 12px 20px;border-bottom:0.5px solid var(--border);flex-shrink:0;position:relative;}
+.modal-day-badge{font-size:10px;color:var(--sage);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--cream);line-height:1.2;}
+.modal-duration{font-size:12px;color:var(--muted);margin-top:4px;}
+.modal-close{position:absolute;top:16px;right:20px;font-size:24px;color:var(--muted);cursor:pointer;line-height:1;padding:4px;}
+.modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px 40px;flex:1;}
+.howto-goal{background:rgba(74,92,58,0.2);border:0.5px solid rgba(122,144,96,0.3);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--pale-sage);line-height:1.6;margin-bottom:18px;}
+.howto-section{margin-bottom:22px;}
+.howto-section-title{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sage);margin-bottom:10px;}
+.step{display:flex;gap:12px;margin-bottom:14px;}
+.step-num{width:26px;height:26px;border-radius:50%;background:rgba(122,144,96,0.2);border:0.5px solid rgba(122,144,96,0.4);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--pale-sage);flex-shrink:0;margin-top:1px;}
+.step-body{flex:1;}
+.step-title{font-size:14px;font-weight:500;color:var(--cream);margin-bottom:3px;}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.6;}
+.tip-box{background:rgba(200,168,75,0.1);border:0.5px solid rgba(200,168,75,0.25);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+.tip-box p{font-size:13px;color:var(--muted);line-height:1.6;}
+.criteria-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
+.criteria-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);flex-shrink:0;margin-top:5px;}
+.criteria-row p{font-size:13px;color:var(--muted);line-height:1.5;}
+.modal-done-btn{display:block;width:100%;padding:14px;background:var(--sage);color:white;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;margin-top:20px;}
+.modal-done-btn.already-done{background:rgba(122,144,96,0.2);border:0.5px solid var(--sage);color:var(--pale-sage);}
+.guide-block{margin-bottom:24px;}
+.guide-block h2{font-family:'DM Serif Display',serif;font-size:20px;color:var(--cream);margin-bottom:12px;}
+.guide-block p{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:8px;}
+.principle{background:var(--card-bg);border:0.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:8px;}
+.principle h3{font-size:14px;font-weight:500;color:var(--pale-sage);margin-bottom:5px;}
+.principle p{font-size:13px;color:var(--muted);line-height:1.6;}
+.option-card{background:var(--card-bg);border:0.5px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:8px;}
+.option-card h3{font-size:14px;font-weight:500;color:var(--light-gold);margin-bottom:5px;}
+.option-card p{font-size:13px;color:var(--muted);line-height:1.6;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--card-bg);border:0.5px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.stat-num{font-family:'DM Serif Display',serif;font-size:32px;color:var(--cream);}
+.stat-unit{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.06em;text-transform:uppercase;}
+.week-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.bar-label{font-size:11px;color:var(--muted);min-width:20px;text-transform:uppercase;letter-spacing:0.06em;}
+.bar-track{flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;}
+.bar-fill{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--moss),var(--sage));transition:width 0.5s ease;}
+.bar-count{font-size:11px;color:var(--muted);min-width:28px;text-align:right;}
+.progress-section h2{font-family:'DM Serif Display',serif;font-size:18px;color:var(--cream);margin-bottom:14px;}
+.streak-banner{background:linear-gradient(135deg,rgba(74,92,58,0.3),rgba(122,144,96,0.15));border:0.5px solid rgba(122,144,96,0.3);border-radius:14px;padding:18px 20px;margin-bottom:20px;text-align:center;}
+.streak-num{font-family:'DM Serif Display',serif;font-size:48px;color:var(--pale-sage);line-height:1;}
+.streak-label{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:0.1em;text-transform:uppercase;}
+.install-banner{position:fixed;bottom:16px;left:16px;right:16px;background:var(--earth);border:0.5px solid var(--border);border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 32px rgba(0,0,0,0.4);z-index:50;animation:slideUp 0.4s ease;}
+@keyframes slideUp{from{transform:translateY(100px);opacity:0}to{transform:translateY(0);opacity:1}}
+.install-icon{font-size:28px;flex-shrink:0;}
+.install-text{flex:1;}
+.install-text strong{font-size:14px;color:var(--cream);font-weight:500;display:block;}
+.install-text span{font-size:12px;color:var(--muted);}
+.install-close{font-size:20px;color:var(--muted);cursor:pointer;flex-shrink:0;padding:4px;}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="splash-paw">🐾</div>
+  <div class="splash-logo">Grounded<br>K9 Structure</div>
+  <div class="splash-sub" style="margin-top:8px;">12-week training program</div>
+</div>
+
+<div class="modal-overlay" id="howto-overlay" onclick="closeModal(event)">
+  <div class="modal-sheet" id="howto-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-day-badge" id="m-day"></div>
+      <div class="modal-title" id="m-title"></div>
+      <div class="modal-duration" id="m-duration"></div>
+      <div class="modal-close" onclick="closeModalDirect()">×</div>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-dog">Australian Kelpie · 3 years</div>
+    <div class="topbar-title">Grounded K9 Structure</div>
+    <div class="topbar-meta">12 weeks · Daily sessions · Demo dog development</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('program',this)">Program</button>
+    <button class="tab-btn" onclick="showTab('guide',this)">Guide</button>
+    <button class="tab-btn" onclick="showTab('progress',this)">Progress</button>
+  </div>
+  <div class="screen active" id="tab-program"><div class="screen-inner" id="program-content"></div></div>
+  <div class="screen" id="tab-guide">
+    <div class="screen-inner">
+      <div class="guide-block"><h2>About this program</h2><p>A 12-week structured plan built for a 3-year-old Kelpie with strong foundational training. The goal is to sharpen existing skills, build toy drive, and develop a professional demo dog — while keeping competition as an open option.</p><p>Designed alongside a Certificate IV in Animal Behaviour and Training.</p></div>
+      <div class="guide-block"><h2>Core principles</h2>
+        <div class="principle"><h3>Short sessions, high value</h3><p>Kelpies thrive in focused 5–15 minute sessions. Always end before she disengages. Quality over quantity every time.</p></div>
+        <div class="principle"><h3>Toy as reinforcer, not reward</h3><p>The tug is a release and a reinforcer — not something she just gets. Work → earn → play → back to work. This builds the highest drive.</p></div>
+        <div class="principle"><h3>Mark precisely, reward immediately</h3><p>A marker tells her exactly what she did right. Delay kills precision. Mark the moment, reward within 1 second.</p></div>
+        <div class="principle"><h3>Film everything</h3><p>What you see in person and what the camera shows are different. Film weekly to track real progress and catch handling errors.</p></div>
+        <div class="principle"><h3>Proof before progressing</h3><p>A behaviour is not learned until it works in 3 different environments with distractions. Never move forward until the current skill is solid.</p></div>
+      </div>
+      <div class="guide-block"><h2>Phase overview</h2>
+        <div class="principle" style="border-left:3px solid var(--sage)"><h3 style="color:var(--pale-sage)">Phase 1 · Foundation clean-up (weeks 1–4)</h3><p>Polish everything she already knows. Sharpen heel position, extend distance commands, build toy drive. No new behaviours — just precision.</p></div>
+        <div class="principle" style="border-left:3px solid var(--gold)"><h3 style="color:var(--light-gold)">Phase 2 · Performance (weeks 5–8)</h3><p>Introduce competition-level criteria. Formal heel, directed marking, scent intro. This is where you decide on a sport pathway.</p></div>
+        <div class="principle" style="border-left:3px solid #9ab878"><h3 style="color:#d0e0b8">Phase 3 · Demo ready (weeks 9–12)</h3><p>Build and practise a full demo routine. Public environment work. Trick dog title preparation. Competition trial entry optional.</p></div>
+      </div>
+      <div class="guide-block"><h2>Competition pathways</h2>
+        <div class="option-card"><h3>Rally obedience</h3><p>Fastest pathway to competition. Handler-dog teamwork through a sign-guided course. ANKC sanctioned and great for demo dogs.</p></div>
+        <div class="option-card"><h3>Obedience trials</h3><p>Where the formal prance heel is required. Longer development time but the gold standard for professional trainers to showcase.</p></div>
+        <div class="option-card"><h3>Trick dog (DMWYD)</h3><p>Film-based title submission. Excellent for a training business — titles are visual proof of skill and great for marketing.</p></div>
+      </div>
+      <div class="guide-block"><h2>How to use the How To guides</h2>
+        <p>Tap any session in the program and tap <strong style="color:var(--pale-sage)">"How to do this →"</strong> to open the full step-by-step guide for that exercise. Every session includes the goal, exact steps, trainer tips, and success criteria so you always know exactly what you're doing and why.</p>
+      </div>
+    </div>
+  </div>
+  <div class="screen" id="tab-progress">
+    <div class="screen-inner">
+      <div class="streak-banner"><div class="streak-num" id="streak-num">0</div><div class="streak-label">day streak</div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-done">0</div><div class="stat-unit">sessions done</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-pct">0%</div><div class="stat-unit">complete</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-remaining">84</div><div class="stat-unit">sessions left</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-weeks">12</div><div class="stat-unit">weeks left</div></div>
+      </div>
+      <div class="progress-section"><h2>Weekly breakdown</h2><div id="week-bars"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="install-banner" id="install-banner" style="display:none;">
+  <div class="install-icon">📲</div>
+  <div class="install-text"><strong>Add to Home Screen</strong><span>Tap Share → Add to Home Screen for app experience</span></div>
+  <div class="install-close" id="install-close">×</div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
